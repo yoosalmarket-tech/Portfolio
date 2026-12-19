@@ -1,0 +1,5 @@
+const crypto=require('node:crypto');
+const cookies=req=>Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split(/=(.*)/s).slice(0,2)).filter(x=>x.length===2));
+const sign=s=>crypto.createHmac('sha256',process.env.PORTFOLIO_SESSION_SECRET).update(s).digest('base64url');
+function session(req){try{if(!process.env.PORTFOLIO_SESSION_SECRET||!process.env.PORTFOLIO_ADMIN_GITHUB_ID)return null;const [p,s]=cookies(req).portfolio_session.split('.');const expected=sign(p);if(s.length!==expected.length||!crypto.timingSafeEqual(Buffer.from(s),Buffer.from(expected)))return null;const d=JSON.parse(Buffer.from(p,'base64url').toString());return d.exp>Date.now()&&String(d.id)===process.env.PORTFOLIO_ADMIN_GITHUB_ID?d:null}catch{return null}}
+module.exports=(req,res)=>{res.setHeader('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).end();const s=session(req);return res.status(s?200:401).json({authenticated:!!s})}
