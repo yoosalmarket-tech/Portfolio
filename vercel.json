@@ -1,0 +1,5 @@
+{
+  "buildCommand": "mkdir -p dist && cp index.html about.html 404.html pages.css robots.txt sitemap.xml dist/ && cp -R work dist/ && unzip -o portfolio-image-assets.zip -d dist",
+  "outputDirectory": "dist",
+  "framework": null
+}
