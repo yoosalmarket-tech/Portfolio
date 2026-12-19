@@ -1,0 +1,1 @@
+module.exports=(req,res)=>{res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).end();res.setHeader('Set-Cookie','portfolio_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0');res.redirect(303,'/admin/')}
